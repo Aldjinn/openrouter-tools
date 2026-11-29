@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.12"
+# requires-python = ">=3.15"
 # dependencies = ["requests", "playwright", "tzdata"]
 # ///
 import asyncio
@@ -113,8 +113,12 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
         page = await browser.new_page()
-        await page.goto(RANKINGS_URL, wait_until="networkidle")
-        await page.wait_for_timeout(3000)
+        await page.goto(RANKINGS_URL, wait_until="domcontentloaded", timeout=60000)
+        try:
+            await page.wait_for_load_state("networkidle", timeout=15000)
+        except Exception:
+            pass  # page keeps polling; continue with what has rendered
+        await page.wait_for_timeout(5000)
         items = await page.evaluate(SCRAPE_JS)
         await browser.close()
 

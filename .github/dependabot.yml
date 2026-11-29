@@ -17,7 +17,7 @@ updates:
       - "dependencies"
       - "python"
 
-  # Docker base image (python:3.14-slim) and any pinned image tags.
+  # Docker base image (python:3.15-slim) and any pinned image tags.
   - package-ecosystem: "docker"
     directory: "/"
     schedule:

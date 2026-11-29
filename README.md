@@ -100,7 +100,7 @@ openrouter-tools/
 ├── prices.py          # Main script (Python, ~280 lines)
 ├── requirements.txt   # Dependency mirror for Dependabot
 ├── .github/           # Dependabot config (dependabot.yml)
-├── Dockerfile         # Docker container (Python 3.14, Playwright)
+├── Dockerfile         # Docker container (Python 3.15, Playwright)
 ├── run.ps1            # PowerShell helper: build → run → copy output
 ├── .dockerignore      # Docker build context exclusions
 ├── .gitignore         # Git exclusions
@@ -112,7 +112,7 @@ openrouter-tools/
 
 ## Dependencies
 
-- **Python** ≥ 3.12
+- **Python** ≥ 3.15
 - **requests** — for fetching OpenRouter API data
 - **playwright** — for scraping the rankings page
 - **tzdata** — for timezone support (used for timestamps in output)
@@ -128,7 +128,7 @@ uvx pur -r requirements.txt
 ## Docker details
 
 The Dockerfile uses:
-- `python:3.14-slim` base image
+- `python:3.15-slim` base image
 - Playwright browsers installed with system dependencies
 - Output directory (`/app/output/`) for volume mount
 - Entrypoint: `python prices.py`
