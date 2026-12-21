@@ -34,3 +34,5 @@ Caddyfile
 docker-compose.yml
 update.sh
 
+# Tmp files
+pi-output.txt

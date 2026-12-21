@@ -4,14 +4,20 @@ A Python tool that scrapes the [OpenRouter Rankings — Programming](https://ope
 
 ## What it does
 
-1. **Scrapes** the top 10 models from the [OpenRouter Rankings — Programming](https://openrouter.ai/rankings#programming-languages) section using Playwright
+Two lists, shown as two tabs in the HTML output (and two sections in the Markdown file):
+
+| Tab | Source on openrouter.ai/rankings | Token assumption |
+|-----|----------------------------------|------------------|
+| **Programming** | LLM Leaderboard (top models by usage) | 2,000 in + 4,000 out |
+| **Every day tasks** | "Top models by task", ranked by combined share of spend over IT-maintenance tasks (infrastructure/devops, debugging, workflow control, issue resolution) | 20,000 in + 2,000 out (agents re-read lots of logs and command output) |
+
+For each tab the script:
+
+1. **Scrapes** the rankings page with Playwright (the leaderboard is expanded via "Show more"; the task data is read from the JSON embedded in the page)
 2. **Fetches** current pricing (per million tokens) from the OpenRouter API
-3. **Calculates** cost for a typical coding task (configurable: default 2,000 input + 4,000 output tokens)
-4. **Sorts** models by cost per task ascending (free models first, followed by lowest cost, N/A at the end)
-5. **Outputs** results as:
-   - Console table
-   - Markdown file (`prices.md`)
-   - HTML file (`prices.html`) with a dark theme
+3. **Selects** 20 models: always the latest Claude Haiku and Sonnet, the latest GPT-6 Luna / Terra / Sol / Astra, and Mistral 5 Nano / Flash (taken from the ranking if present, otherwise from the API), plus the best-ranked others
+4. **Calculates** the cost per task and sorts ascending (free first, N/A last)
+5. **Outputs** a console table, `prices.md`, and `prices.html` (dark theme, CSS-only tabs)
 
 ## Quick start
 
@@ -48,9 +54,10 @@ At the top of `prices.py` you can adjust:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `TOP_N` | `10` | Number of top models to include |
-| `INPUT_TOKENS` | `2,000` | Input tokens for cost calculation |
-| `OUTPUT_TOKENS` | `4,000` | Output tokens for cost calculation |
+| `TOP_N` | `20` | Number of models per tab |
+| `MUST_INCLUDE` | haiku, sonnet, GPT-6 tiers, Mistral 5 nano/flash | Regexes for models that are always listed (newest per tier) |
+| `EVERYDAY_TASKS` | infrastructure_devops, debugging, workflow_control, service_issue_resolution | Task tags used for the "Every day tasks" tab |
+| `TABS` | see above | Titles, sources and input/output tokens per tab |
 | `RANKINGS_URL` | OpenRouter Rankings URL | Page to scrape |
 | `HTML_FILE` | `prices.html` | Output HTML file |
 | `MD_FILE` | `prices.md` | Output Markdown file |
