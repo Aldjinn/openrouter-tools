@@ -405,11 +405,9 @@ def cost_summary(tab):
 def tab_columns(tab):
     """(header, row key) for each column of a tab's table."""
     cost_short = f"{tab['input_tokens'] // 1_000}k in + {tab['output_tokens'] // 1_000}k out"
-    if tab["cache_hit"]:
-        cost_short += f", {tab['cache_hit']:.0%} cached"
     cols = [("Model", "name"), ("Author", "author"), ("Input / 1M", "input")]
     if tab["cache_hit"]:
-        cols.append(("Cached input / 1M", "cached"))
+        cols.append(("Cached / 1M", "cached"))
     cols += [("Output / 1M", "output"), (f"Cost per task ({cost_short})", "cost")]
     if tab["show_share"]:
         cols.append(("Spend share", "share"))
@@ -585,13 +583,13 @@ def generate_html(results):
                     f"  #tab-{key}:checked ~ #panel-{key} {{ display: block; }}\n")
         panels += f"""  <div class="panel" id="panel-{key}">
     <h1>{tab['title']}</h1>
-    <table>
+    <div class="table-wrap"><table>
       <thead>
         <tr>{head}</tr>
       </thead>
       <tbody>
 {html_rows}      </tbody>
-    </table>
+    </table></div>
     <p class="note">Data from
       <a href="{tab['source_url']}">{tab['source']}</a>.
       Cost calculated for {cost_summary(tab)} per task.{tools}</p>
@@ -628,7 +626,8 @@ def generate_html(results):
   }}
   .tabs label:hover {{ color: #c9d1d9; }}
   .panel {{ display: none; }}
-{tab_css}  table {{
+{tab_css}  .table-wrap {{ overflow-x: auto; }}
+  table {{
     width: 100%;
     border-collapse: collapse;
     font-size: 0.9rem;
@@ -639,6 +638,7 @@ def generate_html(results):
     text-align: left;
     padding: 10px 12px;
     border-bottom: 2px solid #30363d;
+    white-space: nowrap;
   }}
   td {{
     padding: 8px 12px;
